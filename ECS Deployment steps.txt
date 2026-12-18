@@ -1,0 +1,174 @@
+aws ecr get-login-password --region us-east-2 | docker login --username AWS --password-stdin 326130805780.dkr.ecr.us-east-2.amazonaws.com
+
+ECR Repository
+-------------------------------
+docker build -t product-service .
+docker tag product-service:latest 326130805780.dkr.ecr.us-east-2.amazonaws.com/product-service:latest
+aws ecr create-repository --repository-name product-service --region us-east-2
+docker push 326130805780.dkr.ecr.us-east-2.amazonaws.com/product-service:latest
+aws ecr describe-images --repository-name product-service --region us-east-2
+
+
+docker build -t order-service .
+docker tag order-service:latest 326130805780.dkr.ecr.us-east-2.amazonaws.com/order-service:latest
+aws ecr create-repository --repository-name order-service --region us-east-2
+docker push 326130805780.dkr.ecr.us-east-2.amazonaws.com/order-service:latest
+aws ecr describe-images --repository-name order-service --region us-east-2
+
+
+docker build -t customer-service .
+docker tag customer-service:latest 326130805780.dkr.ecr.us-east-2.amazonaws.com/customer-service:latest
+aws ecr create-repository --repository-name customer-service --region us-east-2
+docker push 326130805780.dkr.ecr.us-east-2.amazonaws.com/customer-service:latest
+aws ecr describe-images --repository-name customer-service --region us-east-2
+
+
+Elastic Customer service  CLUSTER (microservices-cluster)
+-------------------------------------------------- 
+aws ecs create-cluster --cluster-name microservices-cluster --region us-east-2
+aws ecs list-container-instances --cluster microservices-cluster --region us-east-2
+
+ecs
+Task Definitions :-
+product-service task definitions
+{
+  "family": "product-service-task",
+  "networkMode": "bridge",
+  "requiresCompatibilities": [
+    "EC2"
+  ],
+  "cpu": "256",
+  "memory": "512",
+  "executionRoleArn": "arn:aws:iam::326130805780:role/ecsTaskExecutionRole",
+  "containerDefinitions": [
+    {
+      "name": "product-service",
+      "image": "326130805780.dkr.ecr.us-east-2.amazonaws.com/product-service:latest",
+      "essential": true,
+      "cpu": 256,
+      "memory": 512,
+      "portMappings": [
+        {
+          "containerPort": 3001,
+          "hostPort": 3001,
+          "protocol": "tcp"
+        }
+      ],
+      "environment": [
+        {
+          "name": "NODE_ENV",
+          "value": "production"
+        },
+        {
+          "name": "PORT",
+          "value": "3001"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/product-service",
+          "awslogs-region": "us-east-2",
+          "awslogs-stream-prefix": "ecs"
+        }
+      }
+    }
+  ]
+}
+
+
+{
+  "family": "order-service-task",
+  "networkMode": "bridge",
+  "requiresCompatibilities": [
+    "EC2"
+  ],
+  "cpu": "256",
+  "memory": "512",
+  "executionRoleArn": "arn:aws:iam::326130805780:role/ecsTaskExecutionRole",
+  "containerDefinitions": [
+    {
+      "name": "order-service",
+      "image": "326130805780.dkr.ecr.us-east-2.amazonaws.com/order-service:latest",
+      "essential": true,
+      "cpu": 256,
+      "memory": 512,
+      "portMappings": [
+        {
+          "containerPort": 3002,
+          "hostPort": 3002,
+          "protocol": "tcp"
+        }
+      ],
+      "environment": [
+        {
+          "name": "NODE_ENV",
+          "value": "production"
+        },
+        {
+          "name": "PORT",
+          "value": "3002"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/order-service",
+          "awslogs-region": "us-east-2",
+          "awslogs-stream-prefix": "ecs"
+        }
+      }
+    }
+  ]
+}
+
+
+
+{
+  "family": "customer-service-task",
+  "networkMode": "bridge",
+  "requiresCompatibilities": [
+    "EC2"
+  ],
+  "cpu": "256",
+  "memory": "512",
+  "executionRoleArn": "arn:aws:iam::326130805780:role/ecsTaskExecutionRole",
+  "containerDefinitions": [
+    {
+      "name": "customer-service",
+      "image": "326130805780.dkr.ecr.us-east-2.amazonaws.com/customer-service:latest",
+      "essential": true,
+      "cpu": 256,
+      "memory": 512,
+      "portMappings": [
+        {
+          "containerPort": 3003,
+          "hostPort": 3003,
+          "protocol": "tcp"
+        }
+      ],
+      "environment": [
+        {
+          "name": "NODE_ENV",
+          "value": "production"
+        },
+        {
+          "name": "PORT",
+          "value": "3003"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/customer-service",
+          "awslogs-region": "us-east-2",
+          "awslogs-stream-prefix": "ecs"
+        }
+      }
+    }
+  ]
+}
+
+create EC2 instances
+
+Attach EC2 instances to ECS service
